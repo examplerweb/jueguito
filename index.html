@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Juego Básico Phaser 3</title>
+
+    <!-- Phaser 3 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            background: #0b0b0b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            border: 2px solid cyan;
+        }
+    </style>
+</head>
+<body>
+
+<script>
+const config = {
+    type: Phaser.AUTO,
+    width: 800,
+    height: 600,
+    physics: {
+        default: 'arcade',
+        arcade: {
+            debug: false
+        }
+    },
+    scene: {
+        preload,
+        create,
+        update
+    }
+};
+
+const game = new Phaser.Game(config);
+
+let player;
+let stars;
+let cursors;
+let score = 0;
+let scoreText;
+
+/* ================= PRELOAD ================= */
+function preload() {
+    // No assets externos
+}
+
+/* ================= CREATE ================= */
+function create() {
+
+    /* === CREAR TEXTURA DEL JUGADOR === */
+    let g = this.make.graphics({ x: 0, y: 0, add: false });
+    g.fillStyle(0x00ffff, 1);
+    g.fillRect(0, 0, 32, 32);
+    g.generateTexture('player', 32, 32);
+    g.clear();
+
+    /* === CREAR TEXTURA DE ESTRELLA === */
+    g.fillStyle(0xffff00, 1);
+    g.fillCircle(8, 8, 8);
+    g.generateTexture('star', 16, 16);
+    g.destroy();
+
+    /* === FONDO === */
+    this.add.rectangle(400, 300, 800, 600, 0x1a1a2e);
+
+    /* === JUGADOR === */
+    player = this.physics.add.sprite(400, 300, 'player');
+    player.setCollideWorldBounds(true);
+
+    /* === ESTRELLAS === */
+    stars = this.physics.add.group();
+
+    for (let i = 0; i < 10; i++) {
+        let star = stars.create(
+            Phaser.Math.Between(50, 750),
+            Phaser.Math.Between(50, 550),
+            'star'
+        );
+    }
+
+    /* === COLISIÓN === */
+    this.physics.add.overlap(player, stars, collectStar, null, this);
+
+    /* === CONTROLES === */
+    cursors = this.input.keyboard.createCursorKeys();
+
+    /* === TEXTO === */
+    scoreText = this.add.text(16, 16, 'Puntos: 0', {
+        fontSize: '24px',
+        fill: '#ffffff'
+    });
+}
+
+/* ================= UPDATE ================= */
+function update() {
+    player.setVelocity(0);
+
+    if (cursors.left.isDown) player.setVelocityX(-200);
+    if (cursors.right.isDown) player.setVelocityX(200);
+    if (cursors.up.isDown) player.setVelocityY(-200);
+    if (cursors.down.isDown) player.setVelocityY(200);
+}
+
+/* ================= FUNCIONES ================= */
+function collectStar(player, star) {
+    star.destroy();
+    score += 10;
+    scoreText.setText('Puntos: ' + score);
+}
+</script>
+
+</body>
+</html>
